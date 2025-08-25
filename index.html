@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>园区车辆预约系统</title>
+  <!-- 引入Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  
+  <!-- 配置Tailwind自定义颜色和字体 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#165DFF',
+            secondary: '#36CFC9',
+            dark: '#1D2129',
+            light: '#F2F3F5',
+            'gray-light': '#C9CDD4',
+            'gray-medium': '#86909C'
+          },
+          fontFamily: {
+            inter: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      }
+    }
+  </script>
+  
+  <!-- 自定义工具类 -->
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .text-shadow {
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      .card-hover {
+        @apply transition-all duration-300 hover:shadow-lg hover:-translate-y-1;
+      }
+      .input-focus {
+        @apply focus:ring-2 focus:ring-primary/50 focus:border-primary focus:outline-none;
+      }
+      .gradient-bg {
+        background: linear-gradient(135deg, #165DFF 0%, #36CFC9 100%);
+      }
+    }
+  </style>
+  
+  <style>
+    /* 基础动画定义 */
+    .fade-in {
+      animation: fadeIn 0.5s ease-in-out;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* 平滑滚动 */
+    html {
+      scroll-behavior: smooth;
+    }
+    
+    /* 自定义滚动条 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 3px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: #c1c1c1;
+      border-radius: 3px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: #a1a1a1;
+    }
+  </style>
+</head>
+
+<body class="font-inter bg-gray-50 text-dark min-h-screen flex flex-col">
+  <!-- 导航栏 -->
+  <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-md shadow-sm transition-all duration-300">
+    <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-2">
+        <div class="w-10 h-10 rounded-lg gradient-bg flex items-center justify-center">
+          <i class="fa fa-car text-white text-xl"></i>
+        </div>
+        <h1 class="text-xl font-bold text-primary hidden sm:block">园区车辆预约系统</h1>
+      </div>
+      
+      <nav class="hidden md:flex items-center space-x-8">
+        <a href="#reservation" class="text-gray-medium hover:text-primary transition-colors font-medium">预约车辆</a>
+        <a href="#records" class="text-gray-medium hover:text-primary transition-colors font-medium">预约记录</a>
+        <a href="#faq" class="text-gray-medium hover:text-primary transition-colors font-medium">常见问题</a>
+      </nav>
+      
+      <div class="flex items-center space-x-4">
+        <button class="hidden sm:flex items-center space-x-1 text-gray-medium hover:text-primary transition-colors">
+          <i class="fa fa-bell-o"></i>
+          <span class="text-xs bg-primary text-white rounded-full h-4 w-4 flex items-center justify-center">3</span>
+        </button>
+        <div class="relative">
+          <button class="flex items-center space-x-2 focus:outline-none" id="userMenuBtn">
+            <img src="https://picsum.photos/id/1005/200/200" alt="用户头像" class="w-8 h-8 rounded-full object-cover border-2 border-primary/20">
+            <span class="hidden sm:block font-medium">张先生</span>
+            <i class="fa fa-angle-down text-gray-medium hidden sm:block"></i>
+          </button>
+          <!-- 用户菜单下拉框 -->
+          <div class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 z-10 hidden fade-in" id="userMenu">
+            <a href="#" class="block px-4 py-2 text-sm text-gray-medium hover:bg-light hover:text-primary transition-colors">
+              <i class="fa fa-user-o mr-2"></i>个人中心
+            </a>
+            <a href="#" class="block px-4 py-2 text-sm text-gray-medium hover:bg-light hover:text-primary transition-colors">
+              <i class="fa fa-cog mr-2"></i>设置
+            </a>
+            <div class="border-t border-gray-100 my-1"></div>
+            <a href="#" class="block px-4 py-2 text-sm text-red-500 hover:bg-light transition-colors">
+              <i class="fa fa-sign-out mr-2"></i>退出登录
+            </a>
+          </div>
+        </div>
+        <button class="md:hidden text-gray-medium" id="mobileMenuBtn">
+          <i class="fa fa-bars text-xl"></i>
+        </button>
+      </div>
+    </div>
+    
+    <!-- 移动端菜单 -->
+    <div class="md:hidden bg-white border-t hidden fade-in" id="mobileMenu">
+      <div class="container mx-auto px-4 py-3 flex flex-col space-y-3">
+        <a href="#reservation" class="text-gray-medium hover:text-primary transition-colors py-2 font-medium">预约车辆</a>
+        <a href="#records" class="text-gray-medium hover:text-primary transition-colors py-2 font-medium">预约记录</a>
+        <a href="#faq" class="text-gray-medium hover:text-primary transition-colors py-2 font-medium">常见问题</a>
+        <a href="#" class="text-gray-medium hover:text-primary transition-colors py-2 font-medium">
+          <i class="fa fa-bell-o mr-2"></i>消息通知
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主横幅 -->
+  <section class="relative bg-gradient-to-r from-primary to-primary/80 text-white py-12 md:py-20 overflow-hidden">
+    <div class="absolute inset-0 overflow-hidden opacity-10">
+      <div class="absolute -right-10 -top-10 w-64 h-64 rounded-full bg-white/20 blur-3xl"></div>
+      <div class="absolute left-1/3 bottom-0 w-80 h-80 rounded-full bg-white/10 blur-3xl"></div>
+    </div>
+    <div class="container mx-auto px-4 relative z-10">
+      <div class="max-w-2xl">
+        <h2 class="text-[clamp(1.8rem,5vw,3rem)] font-bold leading-tight text-shadow mb-4">
+          便捷高效的<br>园区车辆预约管理
+        </h2>
+        <p class="text-white/80 text-lg mb-8 max-w-xl">
+          简化园区车辆进出流程，提前预约，快速通行，提升园区管理效率与安全性
+        </p>
+        <div class="flex flex-wrap gap-4">
+          <a href="#reservation" class="bg-white text-primary px-6 py-3 rounded-lg font-medium shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5">
+            立即预约
+          </a>
+          <a href="#guide" class="bg-white/20 backdrop-blur-sm text-white px-6 py-3 rounded-lg font-medium hover:bg-white/30 transition-all">
+            <i class="fa fa-play-circle-o mr-2"></i>使用指南
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 主要内容区 -->
+  <main class="flex-grow container mx-auto px-4 py-12">
+    <!-- 预约表单部分 -->
+    <section id="reservation" class="mb-16">
+      <div class="text-center mb-10">
+        <h2 class="text-[clamp(1.5rem,3vw,2.2rem)] font-bold mb-3">车辆预约</h2>
+        <p class="text-gray-medium max-w-2xl mx-auto">填写以下信息完成园区车辆预约，预约成功后将收到短信通知</p>
+      </div>
+      
+      <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-md overflow-hidden">
+        <div class="grid md:grid-cols-5">
+          <!-- 步骤指示器 -->
+          <div class="md:col-span-1 bg-light p-6 hidden md:block">
+            <div class="flex flex-col space-y-8">
+              <div class="flex items-start">
+                <div class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-medium z-10">1</div>
+                <div class="h-full w-0.5 bg-gray-light ml-4 -mt-8 mb-8"></div>
+                <span class="ml-4 font-medium text-primary">车辆信息</span>
+              </div>
+              <div class="flex items-start">
+                <div class="w-8 h-8 rounded-full bg-gray-light text-white flex items-center justify-center font-medium z-10">2</div>
+                <div class="h-full w-0.5 bg-gray-light ml-4 -mt-8 mb-8"></div>
+                <span class="ml-4 font-medium text-gray-medium">预约信息</span>
+              </div>
+              <div class="flex items-start">
+                <div class="w-8 h-8 rounded-full bg-gray-light text-white flex items-center justify-center font-medium z-10">3</div>
+                <div class="h-full w-0.5 bg-gray-light ml-4 -mt-8 mb-8"></div>
+                <span class="ml-4 font-medium text-gray-medium">确认提交</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 表单内容 -->
+          <div class="md:col-span-4 p-6 md:p-8">
+            <form id="reservationForm" class="space-y-6">
+              <!-- 车辆信息 -->
+              <div class="space-y-5">
+                <h3 class="text-xl font-bold flex items-center md:hidden">
+                  <span class="w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center text-sm mr-2">1</span>
+                  车辆信息
+                </h3>
+                
+                <div class="grid md:grid-cols-2 gap-5">
+                  <div>
+                    <label for="carType" class="block text-sm font-medium text-gray-medium mb-1">车辆类型 <span class="text-red-500">*</span></label>
+                    <div class="relative">
+                      <select id="carType" class="w-full px-4 py-3 rounded-lg border border-gray-light input-focus appearance-none">
+                        <option value="">请选择车辆类型</option>
+                        <option value="private">私家车</option>
+                        <option value="taxi">出租车</option>
+                        <option value="bus">大巴车</option>
+                        <option value="truck">货车</option>
+                        <option value="other">其他</option>
+                      </select>
+                      <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                        <i class="fa fa-chevron-down text-gray-light"></i>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <label for="licensePlate" class="block text-sm font-medium text-gray-medium mb-1">车牌号 <span class="text-red-500">*</span></label>
+                    <div class="flex">
+                      <div class="w-16 border border-r-0 border-gray-light rounded-l-lg flex items-center justify-center bg-light font-medium">
+                        粤A
+                      </div>
+                      <input type="text" id="licensePlate" placeholder="请输入后5位" class="flex-1 px-4 py-3 rounded-r-lg border border-gray-light input-focus">
+                    </div>
+                  </div>
+                </div>
+                
+                <div>
+                  <label for="carColor" class="block text-sm font-medium text-gray-medium mb-1">车辆颜色</label>
+                  <input type="text" id="carColor" placeholder="例如：白色、黑色" class="w-full px-4 py-3 rounded-lg border border-gray-light input-focus">
+                </div>
+                
+                <div>
+                  <label for="carModel" class="block text-sm font-medium text-gray-medium mb-1">车辆品牌/型号</label>
+                  <input type="text" id="carModel" placeholder="例如：特斯拉 Model 3" class="w-full px-4 py-3 rounded-lg border border-gray-light input-focus">
+                </div>
+              </div>
+              
+              <div class="flex justify-between pt-4">
+                <button type="button" class="px-6 py-3 border border-gray-light rounded-lg text-gray-medium font-medium hover:bg-light transition-colors">
+                  保存草稿
+                </button>
+                <button type="button" id="nextStepBtn" class="px-6 py-3 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-colors shadow-md hover:shadow-lg">
+                  下一步 <i class="fa fa-arrow-right ml-1"></i>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- 预约记录 -->
+    <section id="records" class="mb-16">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-8">
+        <div>
+          <h2 class="text-[clamp(1.5rem,3vw,2.2rem)] font-bold mb-3">预约记录</h2>
+          <p class="text-gray-medium max-w-2xl">查看您的历史预约记录，可进行取消或续期操作</p>
+        </div>
+        <div class="mt-4 md:mt-0 flex items-center space-x-3">
+          <div class="relative">
+            <input type="text" placeholder="搜索预约记录" class="pl-10 pr-4 py-2 rounded-lg border border-gray-light input-focus w-full md:w-64">
+            <i class="fa fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-light"></i>
+          </div>
+          <select class="px-4 py-2 rounded-lg border border-gray-light input-focus appearance-none bg-white">
+            <option value="all">全部状态</option>
+            <option value="pending">待审核</option>
+            <option value="approved">已通过</option>
+            <option value="rejected">已拒绝</option>
+            <option value="cancelled">已取消</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="bg-white rounded-2xl shadow-md overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="bg-light">
+                <th class="px-6 py-4 text-left text-sm font-medium text-gray-medium">预约编号</th>
+                <th class="px-6 py-4 text-left text-sm font-medium text-gray-medium">车牌号</th>
+                <th class="px-6 py-4 text-left text-sm font-medium text-gray-medium">预约日期</th>
+                <th class="px-6 py-4 text-left text-sm font-medium text-gray-medium">进入时间</th>
+                <th class="px-6 py-4 text-left text-sm font-medium text-gray-medium">离开时间</th>
+                <th class="px-6 py-4 text-left text-sm font-medium text-gray-medium">状态</th>
+                <th class="px-6 py-4 text-left text-sm font-medium text-gray-medium">操作</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              <tr class="hover:bg-light/50 transition-colors">
+                <td class="px-6 py-4 text-sm">#P20230512001</td>
+                <td class="px-6 py-4 text-sm">粤A·88X88</td>
+                <td class="px-6 py-4 text-sm">2023-05-12</td>
+                <td class="px-6 py-4 text-sm">09:30</td>
+                <td class="px-6 py-4 text-sm">17:30</td>
+                <td class="px-6 py-4">
+                  <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">已通过</span>
+                </td>
+                <td class="px-6 py-4 text-sm">
+                  <div class="flex space-x-2">
+                    <button class="text-primary hover:text-primary/80 transition-colors">详情</button>
+                    <button class="text-blue-500 hover:text-blue-600 transition-colors">续期</button>
+                  </div>
+                </td>
+              </tr>
+              <tr class="hover:bg-light/50 transition-colors">
+                <td class="px-6 py-4 text-sm">#P20230510045</td>
+                <td class="px-6 py-4 text-sm">粤A·12B34</td>
+                <td class="px-6 py-4 text-sm">2023-05-10</td>
+                <td class="px-6 py-4 text-sm">14:00</td>
+                <td class="px-6 py-4 text-sm">16:00</td>
+                <td class="px-6 py-4">
+                  <span class="px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-800">已完成</span>
+                </td>
+                <td class="px-6 py-4 text-sm">
+                  <div class="flex space-x-2">
+                    <button class="text-primary hover:text-primary/80 transition-colors">详情</button>
+                  </div>
+                </td>
+              </tr>
+              <tr class="hover:bg-light/50 transition-colors">
+                <td class="px-6 py-4 text-sm">#P20230508022</td>
+                <td class="px-6 py-4 text-sm">粤A·56C78</td>
+                <td class="px-6 py-4 text-sm">2023-05-08</td>
+                <td class="px-6 py-4 text-sm">10:00</td>
+                <td class="px-6 py-4 text-sm">15:00</td>
+                <td class="px-6 py-4">
+                  <span class="px-2 py-1 text-xs rounded-full bg-red-100 text-red-800">已取消</span>
+                </td>
+                <td class="px-6 py-4 text-sm">
+                  <div class="flex space-x-2">
+                    <button class="text-primary hover:text-primary/80 transition-colors">详情</button>
+                    <button class="text-blue-500 hover:text-blue-600 transition-colors">重新预约</button>
+                  </div>
+                </td>
+              </tr>
+              <tr class="hover:bg-light/50 transition-colors">
+                <td class="px-6 py-4 text-sm">#P20230505017</td>
+                <td class="px-6 py-4 text-sm">粤A·90D12</td>
+                <td class="px-6 py-4 text-sm">2023-05-05</td>
+                <td class="px-6 py-4 text-sm">08:30</td>
+                <td class="px-6 py-4 text-sm">18:00</td>
+                <td class="px-6 py-4">
+                  <span class="px-2 py-1 text-xs rounded-full bg-yellow-100 text-yellow-800">待审核</span>
+                </td>
+                <td class="px-6 py-4 text-sm">
+                  <div class="flex space-x-2">
+                    <button class="text-primary hover:text-primary/80 transition-colors">详情</button>
+                    <button class="text-red-500 hover:text-red-600 transition-colors">取消</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        
+        <!-- 分页 -->
+        <div class="px-6 py-4 border-t flex justify-between items-center">
+          <div class="text-sm text-gray-medium">
+            显示 1 至 4 条，共 24 条记录
+          </div>
+          <div class="flex items-center space-x-1">
+            <button class="w-9 h-9 flex items-center justify-center rounded border border-gray-light text-gray-medium hover:bg-light transition-colors">
+              <i class="fa fa-angle-left"></i>
+            </button>
+            <button class="w-9 h-9 flex items-center justify-center rounded bg-primary text-white">1</button>
+            <button class="w-9 h-9 flex items-center justify-center rounded border border-gray-light hover:bg-light transition-colors">2</button>
+            <button class="w-9 h-9 flex items-center justify-center rounded border border-gray-light hover:bg-light transition-colors">3</button>
+            <button class="w-9 h-9 flex items-center justify-center rounded border border-gray-light hover:bg-light transition-colors">4</button>
+            <button class="w-9 h-9 flex items-center justify-center rounded border border-gray-light hover:bg-light transition-colors">5</button>
+            <button class="w-9 h-9 flex items-center justify-center rounded border border-gray-light text-gray-medium hover:bg-light transition-colors">
+              <i class="fa fa-angle-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- 常见问题 -->
+    <section id="faq">
+      <div class="text-center mb-10">
+        <h2 class="text-[clamp(1.5rem,3vw,2.2rem)] font-bold mb-3">常见问题</h2>
+        <p class="text-gray-medium max-w-2xl mx-auto">了解园区车辆预约的相关规定和常见问题解答</p>
+      </div>
+      
+      <div class="max-w-3xl mx-auto space-y-4">
+        <!-- FAQ项目 -->
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+          <button class="faq-toggle w-full flex justify-between items-center p-5 text-left font-medium focus:outline-none">
+            <span>预约需要提前多久提交申请？</span>
+            <i class="fa fa-plus text-primary transition-transform duration-300"></i>
+          </button>
+          <div class="faq-content hidden px-5 pb-5 text-gray-medium">
+            <p>园区车辆预约需至少提前2小时提交申请，以便管理人员审核。紧急情况可联系园区安保处进行特殊处理，联系电话：020-8888XXXX。</p>
+          </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+          <button class="faq-toggle w-full flex justify-between items-center p-5 text-left font-medium focus:outline-none">
+            <span>预约有效期是多久？</span>
+            <i class="fa fa-plus text-primary transition-transform duration-300"></i>
+          </button>
+          <div class="faq-content hidden px-5 pb-5 text-gray-medium">
+            <p>单次预约有效期为预约日期当天，从预约的进入时间开始计算，至离开时间结束。如需在园区停留超过24小时，请办理续期手续或重新预约。</p>
+          </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+          <button class="faq-toggle w-full flex justify-between items-center p-5 text-left font-medium focus:outline-none">
+            <span>如何修改或取消已提交的预约？</span>
+            <i class="fa fa-plus text-primary transition-transform duration-300"></i>
+          </button>
+          <div class="faq-content hidden px-5 pb-5 text-gray-medium">
+            <p>在预约记录页面，找到需要修改或取消的预约记录，点击相应按钮即可操作。请注意，已通过审核的预约如需取消，请至少提前1小时操作，频繁取消可能影响您的预约信用。</p>
+          </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+          <button class="faq-toggle w-full flex justify-between items-center p-5 text-left font-medium focus:outline-none">
+            <span>大型车辆（如货车、大巴）有特殊规定吗？</span>
+            <i class="fa fa-plus text-primary transition-transform duration-300"></i>
+          </button>
+          <div class="faq-content hidden px-5 pb-5 text-gray-medium">
+            <p>大型车辆需在预约时特别注明，园区将根据情况安排特定的停放区域。货车如需进入卸货，还需提供货物清单和卸货地点信息，并遵守园区的货物运输管理规定。</p>
+          </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+          <button class="faq-toggle w-full flex justify-between items-center p-5 text-left font-medium focus:outline-none">
+            <span>忘记预约可以临时进入园区吗？</span>
+            <i class="fa fa-plus text-primary transition-transform duration-300"></i>
+          </button>
+          <div class="faq-content hidden px-5 pb-5 text-gray-medium">
+            <p>未预约车辆原则上不允许进入园区。特殊情况下，可在园区入口处进行临时登记，经值班人员批准后方可进入，但可能需要等待较长时间，建议尽量提前预约。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部信息 -->
+  <footer class="bg-dark text-white pt-12 pb-6">
+    <div class="container mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+        <div>
+          <div class="flex items-center space-x-2 mb-4">
+            <div class="w-10 h-10 rounded-lg gradient-bg flex items-center justify-center">
+              <i class="fa fa-car text-white text-xl"></i>
+            </div>
+            <h3 class="text-xl font-bold">园区车辆预约系统</h3>
+          </div>
+          <p class="text-gray-400 mb-4">
+            为园区提供高效、便捷的车辆管理解决方案，提升园区安全与管理效率。
+          </p>
+          <div class="flex space-x-4">
+            <a href="#" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-primary transition-colors">
+              <i class="fa fa-weixin"></i>
+            </a>
+            <a href="#" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-primary transition-colors">
+              <i class="fa fa-weibo"></i>
+            </a>
+            <a href="#" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-primary transition-colors">
+              <i class="fa fa-envelope-o"></i>
+            </a>
+          </div>
+        </div>
+        
+        <div>
+          <h4 class="text-lg font-medium mb-4">快速链接</h4>
+          <ul class="space-y-2">
+            <li><a href="#reservation" class="text-gray-400 hover:text-white transition-colors">车辆预约</a></li>
+            <li><a href="#records" class="text-gray-400 hover:text-white transition-colors">预约记录</a></li>
+            <li><a href="#faq" class="text-gray-400 hover:text-white transition-colors">常见问题</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white transition-colors">园区地图</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white transition-colors">交通指南</a></li>
+          </ul>
+        </div>
+        
+        <div>
+          <h4 class="text-lg font-medium mb-4">联系我们</h4>
+          <ul class="space-y-3">
+            <li class="flex items-start">
+              <i class="fa fa-map-marker text-primary mt-1 mr-3"></i>
+              <span class="text-gray-400">广州市天河区科技园A区123号</span>
+            </li>
+            <li class="flex items-center">
+              <i class="fa fa-phone text-primary mr-3"></i>
+              <span class="text-gray-400">020-8888-XXXX</span>
+            </li>
+            <li class="flex items-center">
+              <i class="fa fa-envelope-o text-primary mr-3"></i>
+              <span class="text-gray-400">parking@techpark.com</span>
+            </li>
+            <li class="flex items-center">
+              <i class="fa fa-clock-o text-primary mr-3"></i>
+              <span class="text-gray-400">工作日 8:00-18:00</span>
+            </li>
+          </ul>
+        </div>
+        
+        <div>
+          <h4 class="text-lg font-medium mb-4">下载APP</h4>
+          <p class="text-gray-400 mb-4">扫码下载园区管理APP，随时随地管理您的预约</p>
+          <div class="bg-white p-2 inline-block rounded-lg">
+            <img src="https://picsum.photos/120/120" alt="APP下载二维码" class="w-28 h-28">
+          </div>
+        </div>
+      </div>
+      
+      <div class="border-t border-gray-800 pt-6 text-center text-gray-500 text-sm">
+        <p>© 2023 园区车辆预约系统 版权所有 | 粤ICP备12345678号</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 预约成功提示弹窗 -->
+  <div id="successModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden fade-in">
+    <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 relative">
+      <button id="closeModal" class="absolute top-4 right-4 text-gray-medium hover:text-dark transition-colors">
+        <i class="fa fa-times"></i>
+      </button>
+      <div class="text-center">
+        <div class="w-16 h-16 rounded-full bg-green-100 text-green-500 flex items-center justify-center mx-auto mb-4">
+          <i class="fa fa-check text-2xl"></i>
+        </div>
+        <h3 class="text-xl font-bold mb-2">预约提交成功</h3>
+        <p class="text-gray-medium mb-6">您的预约申请已提交，我们将在1小时内完成审核，请留意短信通知</p>
+        <div class="bg-light rounded-lg p-4 mb-6 text-left">
+          <p class="text-sm mb-1"><span class="text-gray-medium">预约编号：</span> #P20230515067</p>
+          <p class="text-sm"><span class="text-gray-medium">预约日期：</span> 2023-05-15</p>
+        </div>
+        <button id="confirmSuccess" class="w-full py-3 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-colors">
+          确认
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    // 用户菜单切换
+    const userMenuBtn = document.getElementById('userMenuBtn');
+    const userMenu = document.getElementById('userMenu');
+    
+    userMenuBtn.addEventListener('click', () => {
+      userMenu.classList.toggle('hidden');
+    });
+    
+    // 点击其他区域关闭用户菜单
+    document.addEventListener('click', (e) => {
+      if (!userMenuBtn.contains(e.target) && !userMenu.contains(e.target)) {
+        userMenu.classList.add('hidden');
+      }
+    });
+    
+    // 移动端菜单切换
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    
+    // FAQ折叠面板
+    const faqToggles = document.querySelectorAll('.faq-toggle');
+    
+    faqToggles.forEach(toggle => {
+      toggle.addEventListener('click', () => {
+        const content = toggle.nextElementSibling;
+        const icon = toggle.querySelector('i');
+        
+        // 切换当前面板
+        content.classList.toggle('hidden');
+        icon.classList.toggle('fa-plus');
+        icon.classList.toggle('fa-minus');
+        icon.classList.toggle('rotate-45');
+      });
+    });
+    
+    // 下一步按钮模拟
+    const nextStepBtn = document.getElementById('nextStepBtn');
+    const successModal = document.getElementById('successModal');
+    const closeModal = document.getElementById('closeModal');
+    const confirmSuccess = document.getElementById('confirmSuccess');
+    
+    nextStepBtn.addEventListener('click', () => {
+      successModal.classList.remove('hidden');
+    });
+    
+    function closeSuccessModal() {
+      successModal.classList.add('hidden');
+    }
+    
+    closeModal.addEventListener('click', closeSuccessModal);
+    confirmSuccess.addEventListener('click', closeSuccessModal);
+    
+    // 点击模态框外部关闭
+    successModal.addEventListener('click', (e) => {
+      if (e.target === successModal) {
+        closeSuccessModal();
+      }
+    });
+    
+    // 导航栏滚动效果
+    window.addEventListener('scroll', () => {
+      const header = document.querySelector('header');
+      if (window.scrollY > 50) {
+        header.classList.add('py-2', 'shadow');
+        header.classList.remove('py-3');
+      } else {
+        header.classList.add('py-3');
+        header.classList.remove('py-2', 'shadow');
+      }
+    });
+  </script>
+</body>
+</html>
