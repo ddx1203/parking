@@ -257,14 +257,123 @@
                   <input type="text" id="carModel" placeholder="例如：特斯拉 Model 3" class="w-full px-4 py-3 rounded-lg border border-gray-light input-focus">
                 </div>
               </div>
+
+              <!-- 预约信息（默认隐藏，点击下一步显示） -->
+              <div id="reservationInfo" class="space-y-5 hidden">
+                <h3 class="text-xl font-bold flex items-center md:hidden">
+                  <span class="w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center text-sm mr-2">2</span>
+                  预约信息
+                </h3>
+                
+                <div>
+                  <label for="reservationDate" class="block text-sm font-medium text-gray-medium mb-1">预约日期 <span class="text-red-500">*</span></label>
+                  <input type="date" id="reservationDate" class="w-full px-4 py-3 rounded-lg border border-gray-light input-focus">
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-5">
+                  <div>
+                    <label for="entryTime" class="block text-sm font-medium text-gray-medium mb-1">预计进入时间 <span class="text-red-500">*</span></label>
+                    <input type="time" id="entryTime" class="w-full px-4 py-3 rounded-lg border border-gray-light input-focus">
+                  </div>
+                  
+                  <div>
+                    <label for="exitTime" class="block text-sm font-medium text-gray-medium mb-1">预计离开时间 <span class="text-red-500">*</span></label>
+                    <input type="time" id="exitTime" class="w-full px-4 py-3 rounded-lg border border-gray-light input-focus">
+                  </div>
+                </div>
+                
+                <div>
+                  <label for="purpose" class="block text-sm font-medium text-gray-medium mb-1">来访目的 <span class="text-red-500">*</span></label>
+                  <select id="purpose" class="w-full px-4 py-3 rounded-lg border border-gray-light input-focus appearance-none">
+                    <option value="">请选择来访目的</option>
+                    <option value="meeting">商务会议</option>
+                    <option value="interview">面试</option>
+                    <option value="delivery">货物配送</option>
+                    <option value="visit">访客探访</option>
+                    <option value="other">其他</option>
+                  </select>
+                </div>
+                
+                <div>
+                  <label for="contactPerson" class="block text-sm font-medium text-gray-medium mb-1">园区联系人</label>
+                  <input type="text" id="contactPerson" placeholder="请输入园区内联系人姓名" class="w-full px-4 py-3 rounded-lg border border-gray-light input-focus">
+                </div>
+                
+                <div>
+                  <label for="remarks" class="block text-sm font-medium text-gray-medium mb-1">备注信息</label>
+                  <textarea id="remarks" rows="3" placeholder="请输入其他需要说明的信息（可选）" class="w-full px-4 py-3 rounded-lg border border-gray-light input-focus resize-none"></textarea>
+                </div>
+              </div>
+
+              <!-- 确认信息（默认隐藏，点击下一步显示） -->
+              <div id="confirmationInfo" class="space-y-5 hidden">
+                <h3 class="text-xl font-bold flex items-center md:hidden">
+                  <span class="w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center text-sm mr-2">3</span>
+                  确认信息
+                </h3>
+                
+                <div class="bg-light rounded-xl p-5 space-y-4">
+                  <h4 class="font-medium text-lg">预约信息确认</h4>
+                  
+                  <div class="grid md:grid-cols-2 gap-3 text-sm">
+                    <div>
+                      <span class="text-gray-medium">车辆类型：</span>
+                      <span id="confirmCarType">-</span>
+                    </div>
+                    <div>
+                      <span class="text-gray-medium">车牌号：</span>
+                      <span id="confirmLicensePlate">-</span>
+                    </div>
+                    <div>
+                      <span class="text-gray-medium">车辆颜色：</span>
+                      <span id="confirmCarColor">-</span>
+                    </div>
+                    <div>
+                      <span class="text-gray-medium">车辆型号：</span>
+                      <span id="confirmCarModel">-</span>
+                    </div>
+                    <div>
+                      <span class="text-gray-medium">预约日期：</span>
+                      <span id="confirmReservationDate">-</span>
+                    </div>
+                    <div>
+                      <span class="text-gray-medium">来访目的：</span>
+                      <span id="confirmPurpose">-</span>
+                    </div>
+                    <div>
+                      <span class="text-gray-medium">进入时间：</span>
+                      <span id="confirmEntryTime">-</span>
+                    </div>
+                    <div>
+                      <span class="text-gray-medium">离开时间：</span>
+                      <span id="confirmExitTime">-</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="flex items-start space-x-2 pt-2">
+                  <input type="checkbox" id="agreement" class="mt-1">
+                  <label for="agreement" class="text-sm text-gray-medium">
+                    我已确认上述信息无误，并同意遵守园区车辆管理规定，如有信息不实将承担相应责任
+                  </label>
+                </div>
+              </div>
               
               <div class="flex justify-between pt-4">
-                <button type="button" class="px-6 py-3 border border-gray-light rounded-lg text-gray-medium font-medium hover:bg-light transition-colors">
+                <button type="button" id="prevStepBtn" class="px-6 py-3 border border-gray-light rounded-lg text-gray-medium font-medium hover:bg-light transition-colors hidden">
+                  <i class="fa fa-arrow-left mr-1"></i> 上一步
+                </button>
+                <button type="button" id="saveDraftBtn" class="px-6 py-3 border border-gray-light rounded-lg text-gray-medium font-medium hover:bg-light transition-colors">
                   保存草稿
                 </button>
-                <button type="button" id="nextStepBtn" class="px-6 py-3 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-colors shadow-md hover:shadow-lg">
-                  下一步 <i class="fa fa-arrow-right ml-1"></i>
-                </button>
+                <div class="flex space-x-3">
+                  <button type="button" id="nextStepBtn" class="px-6 py-3 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-colors shadow-md hover:shadow-lg">
+                    下一步 <i class="fa fa-arrow-right ml-1"></i>
+                  </button>
+                  <button type="button" id="submitBtn" class="px-6 py-3 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-colors shadow-md hover:shadow-lg hidden">
+                    提交预约 <i class="fa fa-check ml-1"></i>
+                  </button>
+                </div>
               </div>
             </form>
           </div>
@@ -310,9 +419,9 @@
             </thead>
             <tbody class="divide-y divide-gray-100">
               <tr class="hover:bg-light/50 transition-colors">
-                <td class="px-6 py-4 text-sm">#P20230512001</td>
+                <td class="px-6 py-4 text-sm">#P20250826001</td>
                 <td class="px-6 py-4 text-sm">粤A·88X88</td>
-                <td class="px-6 py-4 text-sm">2023-05-12</td>
+                <td class="px-6 py-4 text-sm editing-breathing-bg">2025-08-26</td>
                 <td class="px-6 py-4 text-sm">09:30</td>
                 <td class="px-6 py-4 text-sm">17:30</td>
                 <td class="px-6 py-4">
@@ -326,9 +435,9 @@
                 </td>
               </tr>
               <tr class="hover:bg-light/50 transition-colors">
-                <td class="px-6 py-4 text-sm">#P20230510045</td>
+                <td class="px-6 py-4 text-sm">#P20250825045</td>
                 <td class="px-6 py-4 text-sm">粤A·12B34</td>
-                <td class="px-6 py-4 text-sm">2023-05-10</td>
+                <td class="px-6 py-4 text-sm">2025-08-25</td>
                 <td class="px-6 py-4 text-sm">14:00</td>
                 <td class="px-6 py-4 text-sm">16:00</td>
                 <td class="px-6 py-4">
@@ -341,9 +450,9 @@
                 </td>
               </tr>
               <tr class="hover:bg-light/50 transition-colors">
-                <td class="px-6 py-4 text-sm">#P20230508022</td>
+                <td class="px-6 py-4 text-sm">#P20250824022</td>
                 <td class="px-6 py-4 text-sm">粤A·56C78</td>
-                <td class="px-6 py-4 text-sm">2023-05-08</td>
+                <td class="px-6 py-4 text-sm">2025-08-24</td>
                 <td class="px-6 py-4 text-sm">10:00</td>
                 <td class="px-6 py-4 text-sm">15:00</td>
                 <td class="px-6 py-4">
@@ -357,9 +466,9 @@
                 </td>
               </tr>
               <tr class="hover:bg-light/50 transition-colors">
-                <td class="px-6 py-4 text-sm">#P20230505017</td>
+                <td class="px-6 py-4 text-sm">#P20250823017</td>
                 <td class="px-6 py-4 text-sm">粤A·90D12</td>
-                <td class="px-6 py-4 text-sm">2023-05-05</td>
+                <td class="px-6 py-4 text-sm">2025-08-23</td>
                 <td class="px-6 py-4 text-sm">08:30</td>
                 <td class="px-6 py-4 text-sm">18:00</td>
                 <td class="px-6 py-4">
@@ -530,7 +639,7 @@
       </div>
       
       <div class="border-t border-gray-800 pt-6 text-center text-gray-500 text-sm">
-        <p>© 2023 园区车辆预约系统 版权所有 | 粤ICP备12345678号</p>
+        <p>© 2025 园区车辆预约系统 版权所有 | 粤ICP备12345678号</p>
       </div>
     </div>
   </footer>
@@ -548,8 +657,8 @@
         <h3 class="text-xl font-bold mb-2">预约提交成功</h3>
         <p class="text-gray-medium mb-6">您的预约申请已提交，我们将在1小时内完成审核，请留意短信通知</p>
         <div class="bg-light rounded-lg p-4 mb-6 text-left">
-          <p class="text-sm mb-1"><span class="text-gray-medium">预约编号：</span> #P20230515067</p>
-          <p class="text-sm"><span class="text-gray-medium">预约日期：</span> 2023-05-15</p>
+          <p class="text-sm mb-1"><span class="text-gray-medium">预约编号：</span> #P20250826067</p>
+          <p class="text-sm"><span class="text-gray-medium">预约日期：</span> <span id="modalReservationDate">-</span></p>
         </div>
         <button id="confirmSuccess" class="w-full py-3 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-colors">
           确认
@@ -560,6 +669,111 @@
 
   <!-- JavaScript -->
   <script>
+    // 日期处理：获取当前日期并格式化
+    function getCurrentDate() {
+      // 直接返回当前日期（2025-08-26）
+      return "2025-08-26";
+    }
+
+    // 设置预约日期默认值和最小值
+    document.addEventListener('DOMContentLoaded', function() {
+      const reservationDate = document.getElementById('reservationDate');
+      const currentDate = getCurrentDate();
+      
+      if (reservationDate) {
+        // 设置默认日期为今天
+        reservationDate.value = currentDate;
+        // 禁止选择过去的日期
+        reservationDate.min = currentDate;
+      }
+    });
+
+    // 步骤切换逻辑
+    const nextStepBtn = document.getElementById('nextStepBtn');
+    const prevStepBtn = document.getElementById('prevStepBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    const saveDraftBtn = document.getElementById('saveDraftBtn');
+    const reservationInfo = document.getElementById('reservationInfo');
+    const confirmationInfo = document.getElementById('confirmationInfo');
+    
+    let currentStep = 1;
+    const totalSteps = 3;
+
+    // 下一步按钮
+    nextStepBtn.addEventListener('click', () => {
+      if (currentStep === 1) {
+        // 验证车辆信息
+        const carType = document.getElementById('carType').value;
+        const licensePlate = document.getElementById('licensePlate').value;
+        
+        if (!carType) {
+          alert('请选择车辆类型');
+          return;
+        }
+        
+        if (!licensePlate) {
+          alert('请输入车牌号');
+          return;
+        }
+        
+        // 显示预约信息步骤
+        reservationInfo.classList.remove('hidden');
+        prevStepBtn.classList.remove('hidden');
+        currentStep = 2;
+      } else if (currentStep === 2) {
+        // 验证预约信息
+        const reservationDate = document.getElementById('reservationDate').value;
+        const entryTime = document.getElementById('entryTime').value;
+        const exitTime = document.getElementById('exitTime').value;
+        const purpose = document.getElementById('purpose').value;
+        
+        if (!reservationDate) {
+          alert('请选择预约日期');
+          return;
+        }
+        
+        if (!entryTime || !exitTime) {
+          alert('请选择进入和离开时间');
+          return;
+        }
+        
+        if (!purpose) {
+          alert('请选择来访目的');
+          return;
+        }
+        
+        // 填充确认信息
+        document.getElementById('confirmCarType').textContent = document.getElementById('carType').options[document.getElementById('carType').selectedIndex].text;
+        document.getElementById('confirmLicensePlate').textContent = `粤A·${document.getElementById('licensePlate').value}`;
+        document.getElementById('confirmCarColor').textContent = document.getElementById('carColor').value || '未填写';
+        document.getElementById('confirmCarModel').textContent = document.getElementById('carModel').value || '未填写';
+        document.getElementById('confirmReservationDate').textContent = reservationDate;
+        document.getElementById('confirmEntryTime').textContent = entryTime;
+        document.getElementById('confirmExitTime').textContent = exitTime;
+        document.getElementById('confirmPurpose').textContent = document.getElementById('purpose').options[document.getElementById('purpose').selectedIndex].text;
+        
+        // 显示确认步骤
+        confirmationInfo.classList.remove('hidden');
+        nextStepBtn.classList.add('hidden');
+        submitBtn.classList.remove('hidden');
+        currentStep = 3;
+      }
+    });
+
+    // 上一步按钮
+    prevStepBtn.addEventListener('click', () => {
+      if (currentStep === 2) {
+        reservationInfo.classList.add('hidden');
+        prevStepBtn.classList.add('hidden');
+        currentStep = 1;
+      } else if (currentStep === 3) {
+        confirmationInfo.classList.add('hidden');
+        nextStepBtn.classList.remove('hidden');
+        submitBtn.classList.add('hidden');
+        currentStep = 2;
+      }
+    });
+
     // 用户菜单切换
     const userMenuBtn = document.getElementById('userMenuBtn');
     const userMenu = document.getElementById('userMenu');
@@ -599,15 +813,24 @@
       });
     });
     
-    // 下一步按钮模拟
-    const nextStepBtn = document.getElementById('nextStepBtn');
+    // 提交预约
+    submitBtn.addEventListener('click', () => {
+      const agreement = document.getElementById('agreement');
+      
+      if (!agreement.checked) {
+        alert('请确认信息并同意园区规定');
+        return;
+      }
+      
+      // 显示成功弹窗，并填充预约日期
+      document.getElementById('modalReservationDate').textContent = document.getElementById('reservationDate').value;
+      document.getElementById('successModal').classList.remove('hidden');
+    });
+    
+    // 关闭成功弹窗
     const successModal = document.getElementById('successModal');
     const closeModal = document.getElementById('closeModal');
     const confirmSuccess = document.getElementById('confirmSuccess');
-    
-    nextStepBtn.addEventListener('click', () => {
-      successModal.classList.remove('hidden');
-    });
     
     function closeSuccessModal() {
       successModal.classList.add('hidden');
@@ -637,3 +860,4 @@
   </script>
 </body>
 </html>
+    
