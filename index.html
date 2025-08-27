@@ -1,6 +1,4 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
+<html lang="zh-CN"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>园区车辆预约系统</title>
@@ -47,6 +45,14 @@
       }
       .gradient-bg {
         background: linear-gradient(135deg, #165DFF 0%, #36CFC9 100%);
+      }
+      .pulse-animation {
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.7; }
+        100% { opacity: 1; }
       }
     }
   </style>
@@ -239,9 +245,18 @@
                   <div>
                     <label for="licensePlate" class="block text-sm font-medium text-gray-medium mb-1">车牌号 <span class="text-red-500">*</span></label>
                     <div class="flex">
-                      <div class="w-16 border border-r-0 border-gray-light rounded-l-lg flex items-center justify-center bg-light font-medium">
-                        粤A
-                      </div>
+                      <select id="provinceCode" class="w-16 border border-r-0 border-gray-light rounded-l-lg flex items-center justify-center bg-light font-medium input-focus appearance-none">
+                        <option value="粤A">粤A</option>
+                        <option value="皖A">皖A</option>
+                        <option value="沪B">沪B</option>
+                        <option value="京A">京A</option>
+                        <option value="浙A">浙A</option>
+                        <option value="苏A">苏A</option>
+                        <option value="鲁A">鲁A</option>
+                        <option value="川A">川A</option>
+                        <option value="冀A">冀A</option>
+                        <option value="豫A">豫A</option>
+                      </select>
                       <input type="text" id="licensePlate" placeholder="请输入后5位" class="flex-1 px-4 py-3 rounded-r-lg border border-gray-light input-focus">
                     </div>
                   </div>
@@ -417,11 +432,11 @@
                 <th class="px-6 py-4 text-left text-sm font-medium text-gray-medium">操作</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-gray-100">
+            <tbody id="recordsTableBody" class="divide-y divide-gray-100">
               <tr class="hover:bg-light/50 transition-colors">
                 <td class="px-6 py-4 text-sm">#P20250826001</td>
                 <td class="px-6 py-4 text-sm">粤A·88X88</td>
-                <td class="px-6 py-4 text-sm editing-breathing-bg">2025-08-26</td>
+                <td class="px-6 py-4 text-sm pulse-animation">2025-08-26</td>
                 <td class="px-6 py-4 text-sm">09:30</td>
                 <td class="px-6 py-4 text-sm">17:30</td>
                 <td class="px-6 py-4">
@@ -436,7 +451,7 @@
               </tr>
               <tr class="hover:bg-light/50 transition-colors">
                 <td class="px-6 py-4 text-sm">#P20250825045</td>
-                <td class="px-6 py-4 text-sm">粤A·12B34</td>
+                <td class="px-6 py-4 text-sm">京A·12B34</td>
                 <td class="px-6 py-4 text-sm">2025-08-25</td>
                 <td class="px-6 py-4 text-sm">14:00</td>
                 <td class="px-6 py-4 text-sm">16:00</td>
@@ -451,7 +466,7 @@
               </tr>
               <tr class="hover:bg-light/50 transition-colors">
                 <td class="px-6 py-4 text-sm">#P20250824022</td>
-                <td class="px-6 py-4 text-sm">粤A·56C78</td>
+                <td class="px-6 py-4 text-sm">沪B·56C78</td>
                 <td class="px-6 py-4 text-sm">2025-08-24</td>
                 <td class="px-6 py-4 text-sm">10:00</td>
                 <td class="px-6 py-4 text-sm">15:00</td>
@@ -467,7 +482,7 @@
               </tr>
               <tr class="hover:bg-light/50 transition-colors">
                 <td class="px-6 py-4 text-sm">#P20250823017</td>
-                <td class="px-6 py-4 text-sm">粤A·90D12</td>
+                <td class="px-6 py-4 text-sm">浙A·90D12</td>
                 <td class="px-6 py-4 text-sm">2025-08-23</td>
                 <td class="px-6 py-4 text-sm">08:30</td>
                 <td class="px-6 py-4 text-sm">18:00</td>
@@ -488,7 +503,7 @@
         <!-- 分页 -->
         <div class="px-6 py-4 border-t flex justify-between items-center">
           <div class="text-sm text-gray-medium">
-            显示 1 至 4 条，共 24 条记录
+            显示 1 至 4 条，共 <span id="totalRecords">4</span> 条记录
           </div>
           <div class="flex items-center space-x-1">
             <button class="w-9 h-9 flex items-center justify-center rounded border border-gray-light text-gray-medium hover:bg-light transition-colors">
@@ -657,11 +672,11 @@
         <h3 class="text-xl font-bold mb-2">预约提交成功</h3>
         <p class="text-gray-medium mb-6">您的预约申请已提交，我们将在1小时内完成审核，请留意短信通知</p>
         <div class="bg-light rounded-lg p-4 mb-6 text-left">
-          <p class="text-sm mb-1"><span class="text-gray-medium">预约编号：</span> #P20250826067</p>
+          <p class="text-sm mb-1"><span class="text-gray-medium">预约编号：</span> <span id="modalReservationId">-</span></p>
           <p class="text-sm"><span class="text-gray-medium">预约日期：</span> <span id="modalReservationDate">-</span></p>
         </div>
         <button id="confirmSuccess" class="w-full py-3 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-colors">
-          确认
+          查看预约记录
         </button>
       </div>
     </div>
@@ -671,8 +686,24 @@
   <script>
     // 日期处理：获取当前日期并格式化
     function getCurrentDate() {
-      // 直接返回当前日期（2025-08-26）
-      return "2025-08-26";
+      const today = new Date();
+      const year = today.getFullYear();
+      const month = String(today.getMonth() + 1).padStart(2, '0');
+      const day = String(today.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    // 生成唯一预约编号
+    function generateReservationId() {
+      const date = new Date();
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      
+      // 获取当天的随机序号（3位）
+      const randomNum = Math.floor(100 + Math.random() * 900);
+      
+      return `#P${year}${month}${day}${randomNum}`;
     }
 
     // 设置预约日期默认值和最小值
@@ -737,6 +768,12 @@
           return;
         }
         
+        // 验证时间逻辑：离开时间应晚于进入时间
+        if (entryTime >= exitTime) {
+          alert('离开时间必须晚于进入时间');
+          return;
+        }
+        
         if (!purpose) {
           alert('请选择来访目的');
           return;
@@ -744,7 +781,8 @@
         
         // 填充确认信息
         document.getElementById('confirmCarType').textContent = document.getElementById('carType').options[document.getElementById('carType').selectedIndex].text;
-        document.getElementById('confirmLicensePlate').textContent = `粤A·${document.getElementById('licensePlate').value}`;
+        const provinceCode = document.getElementById('provinceCode').value;
+        document.getElementById('confirmLicensePlate').textContent = `${provinceCode}·${document.getElementById('licensePlate').value}`;
         document.getElementById('confirmCarColor').textContent = document.getElementById('carColor').value || '未填写';
         document.getElementById('confirmCarModel').textContent = document.getElementById('carModel').value || '未填写';
         document.getElementById('confirmReservationDate').textContent = reservationDate;
@@ -813,7 +851,7 @@
       });
     });
     
-    // 提交预约
+    // 提交预约并同步到记录
     submitBtn.addEventListener('click', () => {
       const agreement = document.getElementById('agreement');
       
@@ -822,10 +860,83 @@
         return;
       }
       
-      // 显示成功弹窗，并填充预约日期
-      document.getElementById('modalReservationDate').textContent = document.getElementById('reservationDate').value;
+      // 获取表单数据
+      const carType = document.getElementById('carType').options[document.getElementById('carType').selectedIndex].text;
+      const provinceCode = document.getElementById('provinceCode').value;
+      const licensePlate = `${provinceCode}·${document.getElementById('licensePlate').value}`;
+      const reservationDate = document.getElementById('reservationDate').value;
+      const entryTime = document.getElementById('entryTime').value;
+      const exitTime = document.getElementById('exitTime').value;
+      const purpose = document.getElementById('purpose').options[document.getElementById('purpose').selectedIndex].text;
+      
+      // 生成预约编号
+      const reservationId = generateReservationId();
+      
+      // 显示成功弹窗，并填充信息
+      document.getElementById('modalReservationId').textContent = reservationId;
+      document.getElementById('modalReservationDate').textContent = reservationDate;
       document.getElementById('successModal').classList.remove('hidden');
+      
+      // 将新预约添加到记录列表
+      addReservationToRecords(reservationId, licensePlate, reservationDate, entryTime, exitTime);
+      
+      // 重置表单
+      resetForm();
     });
+    
+    // 添加预约到记录列表
+    function addReservationToRecords(id, plate, date, entry, exit) {
+      const tableBody = document.getElementById('recordsTableBody');
+      
+      // 创建新行
+      const newRow = document.createElement('tr');
+      newRow.className = 'hover:bg-light/50 transition-colors fade-in';
+      
+      // 设置新行内容
+      newRow.innerHTML = `
+        <td class="px-6 py-4 text-sm">${id}</td>
+        <td class="px-6 py-4 text-sm">${plate}</td>
+        <td class="px-6 py-4 text-sm pulse-animation">${date}</td>
+        <td class="px-6 py-4 text-sm">${entry}</td>
+        <td class="px-6 py-4 text-sm">${exit}</td>
+        <td class="px-6 py-4">
+          <span class="px-2 py-1 text-xs rounded-full bg-yellow-100 text-yellow-800">待审核</span>
+        </td>
+        <td class="px-6 py-4 text-sm">
+          <div class="flex space-x-2">
+            <button class="text-primary hover:text-primary/80 transition-colors">详情</button>
+            <button class="text-red-500 hover:text-red-600 transition-colors">取消</button>
+          </div>
+        </td>
+      `;
+      
+      // 添加到表格开头
+      tableBody.insertBefore(newRow, tableBody.firstChild);
+      
+      // 更新记录总数
+      updateRecordCount();
+    }
+    
+    // 更新记录总数
+    function updateRecordCount() {
+      const tableBody = document.getElementById('recordsTableBody');
+      const totalRecords = tableBody.querySelectorAll('tr').length;
+      document.getElementById('totalRecords').textContent = totalRecords;
+    }
+    
+    // 重置表单
+    function resetForm() {
+      document.getElementById('reservationForm').reset();
+      reservationInfo.classList.add('hidden');
+      confirmationInfo.classList.add('hidden');
+      prevStepBtn.classList.add('hidden');
+      nextStepBtn.classList.remove('hidden');
+      submitBtn.classList.add('hidden');
+      currentStep = 1;
+      
+      // 重新设置默认日期
+      document.getElementById('reservationDate').value = getCurrentDate();
+    }
     
     // 关闭成功弹窗
     const successModal = document.getElementById('successModal');
@@ -837,7 +948,11 @@
     }
     
     closeModal.addEventListener('click', closeSuccessModal);
-    confirmSuccess.addEventListener('click', closeSuccessModal);
+    confirmSuccess.addEventListener('click', () => {
+      closeSuccessModal();
+      // 滚动到预约记录区域
+      document.getElementById('records').scrollIntoView({ behavior: 'smooth' });
+    });
     
     // 点击模态框外部关闭
     successModal.addEventListener('click', (e) => {
@@ -858,6 +973,6 @@
       }
     });
   </script>
-</body>
-</html>
-    
+
+
+    </body></html>
